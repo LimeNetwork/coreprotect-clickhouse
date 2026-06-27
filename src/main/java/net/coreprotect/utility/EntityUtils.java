@@ -242,6 +242,7 @@ public class EntityUtils extends Queue {
         // remove attributes with no modifiers and the default base value
         if (((CraftEntity) entity).getHandle() instanceof net.minecraft.world.entity.LivingEntity livingEntity && tag.get("attributes") instanceof ListTag listTag) {
             final List<CompoundTag> attributesToRemove = new ArrayList<>();
+            final AttributeSupplier supplier = DefaultAttributes.getSupplier((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>) livingEntity.getType());
 
             for (int i = 0; i < listTag.size(); i++) {
                 final CompoundTag attribute = listTag.getCompoundOrEmpty(i);
@@ -259,7 +260,9 @@ public class EntityUtils extends Queue {
                     continue;
                 }
 
-                final AttributeSupplier supplier = DefaultAttributes.getSupplier((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>) livingEntity.getType());
+                if (!supplier.hasAttribute(attributeHolder)) {
+                    continue;
+                }
 
                 if (attribute.getDoubleOr("base", Double.MIN_VALUE) == supplier.getBaseValue(attributeHolder)) {
                     attributesToRemove.add(attribute);
